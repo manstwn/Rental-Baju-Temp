@@ -61,7 +61,7 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <?php if (isAdmin()): ?>
-                                    <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>/../admin/index.php">Dashboard
+                                    <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>/admin/index.php">Dashboard
                                             Admin</a></li>
                                     <li>
                                         <hr class="dropdown-divider">

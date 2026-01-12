@@ -1,0 +1,54 @@
+/* Custom Styles to augment Bootstrap */
+:root {
+    --primary-color: #0d6efd;
+    --secondary-color: #6c757d;
+}
+
+body {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.hero-section {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('../images/hero-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    margin-bottom: 2rem;
+    border-radius: 0 0 10px 10px;
+}
+/* Fallback if no image */
+.hero-section.no-image {
+    background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+}
+
+.card-product {
+    transition: transform 0.2s;
+    height: 100%;
+}
+
+.card-product:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.footer {
+    background-color: #212529;
+    color: #adb5bd;
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    margin-top: auto;
+}

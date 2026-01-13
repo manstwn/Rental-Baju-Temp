@@ -66,7 +66,7 @@ $products = $stmt->fetchAll();
                     <div class="col">
                         <div class="card card-product h-100">
                             <?php
-                            $image = 'https://via.placeholder.com/300x400?text=' . urlencode($product['name']);
+                            $image = 'https://placehold.co/600x600?text=' . urlencode($product['name']);
                             if (!empty($product['image_path'])) {
                                 $image = BASE_URL . '/uploads/' . h($product['image_path']);
                             }

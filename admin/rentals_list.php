@@ -2,25 +2,33 @@
 require_once __DIR__ . '/../inc/auth.php';
 requireAdmin();
 
-// Handle Status Update
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rental_id']) && isset($_POST['status'])) {
-    $stmt = $pdo->prepare("UPDATE rentals SET status = ? WHERE id = ?");
-    $stmt->execute([$_POST['status'], $_POST['rental_id']]);
-    setFlash('admin', 'Rental status updated.', 'success');
-    redirect('/../admin/rentals_list.php');
-}
+// Handle Actions
 
-// Fetch Rentals
-$stmt = $pdo->query("SELECT r.*, u.name as user_name, u.email as user_email 
-                     FROM rentals r 
-                     JOIN users u ON r.user_id = u.id 
-                     ORDER BY r.created_at DESC");
+
+// Fetch Rentals with latest Payment info
+// We use a subquery or strict join if we assume 1 payment per rental, but usually LEFT JOIN is safer.
+// If multiple payments exist, we ideally want the latest one.
+$stmt = $pdo->query("
+    SELECT r.*, 
+           u.name as user_name, u.email as user_email,
+           p.id as payment_id, p.status as payment_status, p.proof_image, p.amount as payment_amount, p.uploaded_at as payment_date
+    FROM rentals r 
+    JOIN users u ON r.user_id = u.id 
+    LEFT JOIN payments p ON p.rental_id = r.id AND p.id = (
+        SELECT MAX(id) FROM payments WHERE rental_id = r.id
+    )
+    ORDER BY r.created_at DESC
+");
 $rentals = $stmt->fetchAll();
 
 require_once __DIR__ . '/../inc/header.php';
 ?>
 
-<h1>Rental Orders</h1>
+<div>
+    <a href="index.php" class="btn btn-outline-secondary">&larr; Back to Dashboard</a>
+</div>
+
+<h1>Manage Rentals & Payments</h1>
 
 <div class="card shadow-sm">
     <div class="card-body">
@@ -28,38 +36,58 @@ require_once __DIR__ . '/../inc/header.php';
             <table class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>Order #</th>
                         <th>User</th>
                         <th>Dates</th>
+                        <th>Payment Status</th>
+                        <th>Rental Status</th>
                         <th>Total</th>
-                        <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($rentals as $rental): ?>
                         <tr>
-                            <td>#
-                                <?php echo $rental['id']; ?>
-                            </td>
+                            <!-- Order ID -->
                             <td>
-                                <div>
-                                    <?php echo h($rental['user_name']); ?>
-                                </div>
-                                <small class="text-muted">
-                                    <?php echo h($rental['user_email']); ?>
-                                </small>
+                                <strong>#<?php echo $rental['id']; ?></strong>
                             </td>
+
+                            <!-- User Info -->
                             <td>
-                                <?php echo $rental['start_date']; ?> <i class="bi bi-arrow-right-short"></i>
-                                <?php echo $rental['end_date']; ?>
+                                <div class="fw-bold"><?php echo h($rental['user_name']); ?></div>
+                                <small class="text-muted"><?php echo h($rental['user_email']); ?></small>
                             </td>
+
+                            <!-- Dates -->
                             <td>
-                                <?php echo formatRupiah($rental['total_price']); ?>
+                                <small class="d-block text-muted">Start: <?php echo $rental['start_date']; ?></small>
+                                <small class="d-block text-muted">End: &nbsp; <?php echo $rental['end_date']; ?></small>
                             </td>
+
+                            <!-- Payment Status -->
+                            <td>
+                                <?php if ($rental['payment_status']): ?>
+                                    <?php
+                                    $payBadge = match ($rental['payment_status']) {
+                                        'waiting' => 'bg-warning text-dark',
+                                        'verified' => 'bg-success',
+                                        'rejected' => 'bg-danger',
+                                        default => 'bg-secondary'
+                                    };
+                                    ?>
+                                    <span class="badge <?php echo $payBadge; ?>">
+                                        <?php echo ucfirst($rental['payment_status']); ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary">Unpaid</span>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- Rental Status -->
                             <td>
                                 <?php
-                                $badgeClass = match ($rental['status']) {
+                                $rentalBadge = match ($rental['status']) {
                                     'pending' => 'bg-warning text-dark',
                                     'confirmed' => 'bg-primary',
                                     'ongoing' => 'bg-info',
@@ -68,22 +96,22 @@ require_once __DIR__ . '/../inc/header.php';
                                     default => 'bg-secondary'
                                 };
                                 ?>
-                                <span class="badge <?php echo $badgeClass; ?>">
+                                <span class="badge <?php echo $rentalBadge; ?>">
                                     <?php echo ucfirst($rental['status']); ?>
                                 </span>
                             </td>
+
+                            <!-- Item Total -->
                             <td>
-                                <form method="POST" class="d-flex align-items-center">
-                                    <input type="hidden" name="rental_id" value="<?php echo $rental['id']; ?>">
-                                    <select name="status" class="form-select form-select-sm me-2" style="width: auto;">
-                                        <option value="pending" <?php echo $rental['status'] === 'pending' ? 'selected' : ''; ?>>Pending</option>
-                                        <option value="confirmed" <?php echo $rental['status'] === 'confirmed' ? 'selected' : ''; ?>>Confirmed</option>
-                                        <option value="ongoing" <?php echo $rental['status'] === 'ongoing' ? 'selected' : ''; ?>>Ongoing</option>
-                                        <option value="returned" <?php echo $rental['status'] === 'returned' ? 'selected' : ''; ?>>Returned</option>
-                                        <option value="cancelled" <?php echo $rental['status'] === 'cancelled' ? 'selected' : ''; ?>>Cancelled</option>
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-outline-dark">Update</button>
-                                </form>
+                                <div class="fw-bold text-success"><?php echo formatRupiah($rental['total_price']); ?></div>
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <a href="rental_detail.php?id=<?php echo $rental['id']; ?>"
+                                    class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

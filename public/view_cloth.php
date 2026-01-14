@@ -54,7 +54,7 @@ require_once __DIR__ . '/../inc/header.php';
     <div class="row g-0">
         <div class="col-md-5">
             <?php
-            $image = !empty($product['image_path']) ? BASE_URL . '/uploads/' . h($product['image_path']) : 'https://via.placeholder.com/500x600?text=' . urlencode($product['name']);
+            $image = !empty($product['image_path']) ? BASE_URL . '/uploads/' . h($product['image_path']) : 'https://placehold.co/600x600?text=' . urlencode($product['name']);
             ?>
             <img src="<?php echo $image; ?>" class="img-fluid rounded-start h-100"
                 style="object-fit: cover; min-height: 400px;" alt="<?php echo h($product['name']); ?>">

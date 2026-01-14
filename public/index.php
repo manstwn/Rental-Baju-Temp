@@ -64,7 +64,7 @@
                     <img src="<?php echo BASE_URL . '/uploads/' . h($item['image_path']); ?>" class="card-img-top"
                         alt="<?php echo h($item['name']); ?>" style="height: 300px; object-fit: cover;">
                 <?php else: ?>
-                    <img src="https://via.placeholder.com/300x400?text=No+Image" class="card-img-top" alt="No Image">
+                    <img src="https://placehold.co/600x600?text=Coming+Soon" class="card-img-top" alt="No Image">
                 <?php endif; ?>
                 <div class="card-body d-flex flex-column">
                     <h5 class="card-title">

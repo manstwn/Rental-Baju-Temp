@@ -29,15 +29,7 @@ require_once __DIR__ . '/../inc/header.php';
             </div>
         </div>
     </div>
-    <div class="col-md-4 mb-4">
-        <div class="card text-white bg-warning h-100">
-            <div class="card-body text-dark">
-                <h5 class="card-title"><i class="bi bi-cash-coin"></i> Verify Payments</h5>
-                <p class="card-text">Check uploaded proofs and confirm payments.</p>
-                <a href="payments_list.php" class="btn btn-dark">Go to Payments</a>
-            </div>
-        </div>
-    </div>
+
     <div class="col-md-4 mb-4">
         <div class="card text-white bg-secondary h-100">
             <div class="card-body">
@@ -53,6 +45,15 @@ require_once __DIR__ . '/../inc/header.php';
                 <h5 class="card-title"><i class="bi bi-gear"></i> Store Settings</h5>
                 <p class="card-text">Manage store name, contact, and address.</p>
                 <a href="settings.php" class="btn btn-light">Manage Settings</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-file-earmark-bar-graph"></i> Reports</h5>
+                <p class="card-text">View and print rental transaction reports.</p>
+                <a href="report.php" class="btn btn-light">View Reports</a>
             </div>
         </div>
     </div>

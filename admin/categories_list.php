@@ -24,6 +24,10 @@ $categories = $stmt->fetchAll();
 require_once __DIR__ . '/../inc/header.php';
 ?>
 
+<div>
+    <a href="index.php" class="btn btn-outline-secondary">&larr; Back to Dashboard</a>
+</div>
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Manage Categories</h1>
     <a href="categories_add.php" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add New Category</a>
@@ -71,8 +75,6 @@ require_once __DIR__ . '/../inc/header.php';
     </div>
 </div>
 
-<div class="mt-3">
-    <a href="index.php" class="btn btn-outline-secondary">&larr; Back to Dashboard</a>
-</div>
+
 
 <?php require_once __DIR__ . '/../inc/footer.php'; ?>

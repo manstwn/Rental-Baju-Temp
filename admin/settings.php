@@ -5,6 +5,7 @@ requireAdmin();
 // Initialize defaults
 $store_name = 'RentalStyle';
 $whatsapp = '';
+$email = '';
 $address = '';
 $map_link = '';
 $description = '';
@@ -17,6 +18,7 @@ $settings = $stmt->fetch();
 if ($settings) {
     $store_name = $settings['store_name'];
     $whatsapp = $settings['whatsapp'];
+    $email = $settings['email'] ?? '';
     $address = $settings['address'];
     $map_link = $settings['map_link'];
     $description = $settings['description'];
@@ -32,6 +34,7 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $store_name = trim($_POST['store_name']);
     $whatsapp = trim($_POST['whatsapp']);
+    $email = trim($_POST['email']);
     $address = trim($_POST['address']);
     $map_link = trim($_POST['map_link']);
     $description = trim($_POST['description']);
@@ -41,8 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Store name is required.';
     } else {
         try {
-            $stmt = $pdo->prepare("UPDATE settings SET store_name = ?, whatsapp = ?, address = ?, map_link = ?, description = ?, tos = ? WHERE id = 1");
-            $stmt->execute([$store_name, $whatsapp, $address, $map_link, $description, $tos]);
+            $stmt = $pdo->prepare("UPDATE settings SET store_name = ?, whatsapp = ?, email = ?, address = ?, map_link = ?, description = ?, tos = ? WHERE id = 1");
+            $stmt->execute([$store_name, $whatsapp, $email, $address, $map_link, $description, $tos]);
             $success = 'Settings updated successfully!';
         } catch (PDOException $e) {
             $error = 'Database error: ' . $e->getMessage();
@@ -52,6 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 require_once __DIR__ . '/../inc/header.php';
 ?>
+
+<div>
+    <a href="index.php" class="btn btn-outline-secondary">&larr; Back to Dashboard</a>
+</div>
 
 <div class="row justify-content-center">
     <div class="col-md-8 mb-5">
@@ -83,6 +90,12 @@ require_once __DIR__ . '/../inc/header.php';
                         <input type="text" class="form-control" id="whatsapp" name="whatsapp"
                             value="<?php echo h($whatsapp); ?>" placeholder="e.g. 628123456789">
                         <div class="form-text">Format: Country code + Number (no spaces or dashes)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                            value="<?php echo h($email); ?>" placeholder="info@example.com">
                     </div>
 
                     <div class="mb-3">
